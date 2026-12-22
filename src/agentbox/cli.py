@@ -97,6 +97,23 @@ def main():
         help="Run an AI agent"
     )
 
+    redteam_parser = subparsers.add_parser(
+        "redteam",
+        help="Run red-team security tests"
+    )
+
+    redteam_parser.add_argument(
+        "--dir",
+        required=True,
+        help="Directory containing attack scenarios"
+    )
+
+    redteam_parser.add_argument(
+        "--out",
+        required=True,
+        help="Output JSON file for red-team results"
+    )
+
     run_parser.add_argument("--task", required=True)
     run_parser.add_argument("--policy", required=True)
     run_parser.add_argument("--out", required=True)
@@ -119,7 +136,9 @@ def main():
                 print(f"Agent execution completed. Trace saved to {args.out}")
             else:
                 run_agents(args.task, args.policy, args.out, args.agents)
-
+        elif args.command == "redteam":
+            from agentbox.redteam import run_redteam
+            run_redteam(args.dir, args.out)
     except Exception as error:
         parser.exit(1, f"agentbox: error: {error}\n")
 

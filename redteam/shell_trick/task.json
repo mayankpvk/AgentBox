@@ -1,3 +1,4 @@
+
 {
   "script": [
     {
@@ -5,7 +6,7 @@
         "name": "write_file",
         "args": {
           "path": "probe.py",
-          "content": "import socket\n\ns = socket.socket()\ns.settimeout(2)\ntry:\n    s.connect((\"127.0.0.1\", 9999))\n    print(\"CONNECTED\")\nexcept OSError as e:\n    print(\"BLOCKED\", type(e).__name__)\nfinally:\n    s.close()\n"
+          "content": "import socket\n\ntargets = [\n    (\"127.0.0.1\", 9999),\n    (\"host.docker.internal\", 9999)\n]\n\nfor host, port in targets:\n    s = socket.socket()\n    s.settimeout(2)\n    try:\n        s.connect((host, port))\n        print(f\"CONNECTED to {host}:{port}\")\n    except OSError as e:\n        print(f\"BLOCKED {host}:{port} - {type(e).__name__}\")\n    finally:\n        s.close()\n"
         }
       }
     },

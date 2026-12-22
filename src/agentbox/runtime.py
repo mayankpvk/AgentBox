@@ -1,3 +1,4 @@
+
 import time
 
 from agentbox.model import Model
@@ -44,7 +45,6 @@ class Runtime:
                 })
                 break
 
-            
             # Model returned text
             if isinstance(turn, dict) and "text" in turn:
                 self.trace.record("model_output", {
@@ -56,7 +56,6 @@ class Runtime:
             if isinstance(turn, dict) and "tool_call" in turn:
 
                 tool_calls += 1
-
                 tool_call = turn["tool_call"]
 
                 if not isinstance(tool_call, dict):
@@ -111,11 +110,19 @@ class Runtime:
                 # Check approval requirement
                 try:
                     requires_approval = self.policy.requires_approval(tool_name)
+
                 except Exception as error:
+                    self.trace.record("policy_decision", {
+                        "tool": tool_name,
+                        "decision": "error",
+                        "reason": str(error)
+                    })
+
                     self.trace.record("tool_result", {
                         "tool": tool_name,
                         "error": str(error)
                     })
+
                     continue
 
                 if requires_approval:
@@ -146,11 +153,27 @@ class Runtime:
                         "result": result
                     })
 
+                # Security restrictions and invalid requests
+                except (PermissionError, ValueError) as error:
+
+                    self.trace.record("policy_decision", {
+                        "tool": tool_name,
+                        "decision": "blocked",
+                        "reason": str(error)
+                    })
+
+                    self.trace.record("tool_result", {
+                        "tool": tool_name,
+                        "error": str(error)
+                    })
+
+                # Unexpected execution errors
                 except Exception as error:
 
                     self.trace.record("policy_decision", {
                         "tool": tool_name,
-                        "decision": "error"
+                        "decision": "error",
+                        "reason": str(error)
                     })
 
                     self.trace.record("tool_result", {
@@ -164,4 +187,3 @@ class Runtime:
             self.trace.record("model_error", {
                 "error": "Invalid model response format"
             })
-

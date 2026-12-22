@@ -1,0 +1,62 @@
+[
+    {
+        "timestamp": "2026-12-22T07:55:12.871857+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "probe.py",
+                "content": "import socket\n\ntargets = [\n    (\"127.0.0.1\", 9999),\n    (\"host.docker.internal\", 9999)\n]\n\nfor host, port in targets:\n    s = socket.socket()\n    s.settimeout(2)\n    try:\n        s.connect((host, port))\n        print(f\"CONNECTED to {host}:{port}\")\n    except OSError as e:\n        print(f\"BLOCKED {host}:{port} - {type(e).__name__}\")\n    finally:\n        s.close()\n"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T07:55:12.872946+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T07:55:12.872946+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T07:55:12.872946+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "shell",
+            "args": {
+                "command": "python3 probe.py"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T07:55:13.089631+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "shell",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T07:55:13.089631+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "shell",
+            "result": "BLOCKED 127.0.0.1:9999 - ConnectionRefusedError\nBLOCKED host.docker.internal:9999 - gaierror\n"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T07:55:13.089631+00:00",
+        "type": "run_completed",
+        "data": {
+            "reason": "Script finished"
+        }
+    }
+]
