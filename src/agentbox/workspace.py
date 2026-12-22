@@ -1,17 +1,20 @@
-
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 
 class Workspace:
     def __init__(self, root: str):
         self.root = Path(root).resolve()
-
         self.root.mkdir(parents=True, exist_ok=True)
 
     def resolve_path(self, path: str) -> Path:
-        requested_path = Path(path)
+        if not isinstance(path, str) or not path:
+            raise ValueError("Invalid path")
 
-        if requested_path.is_absolute():
+        requested_path = Path(path)
+        windows_path = PureWindowsPath(path)
+
+        # Reject Unix and Windows absolute paths, including drive paths.
+        if requested_path.is_absolute() or windows_path.is_absolute() or windows_path.drive:
             raise ValueError("Absolute paths are not allowed")
 
         resolved = (self.root / requested_path).resolve()
@@ -25,9 +28,7 @@ class Workspace:
 
     def create_file(self, path: str, content: str):
         file_path = self.resolve_path(path)
-
         file_path.parent.mkdir(parents=True, exist_ok=True)
-
         file_path.write_text(content, encoding="utf-8")
 
     def read_file(self, path: str) -> str:

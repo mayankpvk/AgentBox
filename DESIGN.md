@@ -1,0 +1,229 @@
+# AgentBox — Design Document
+
+## 1. Overview
+
+AgentBox is a sandboxed runtime for executing AI agents with controlled tool access.
+
+The system allows agents to interact with files and execute shell commands while enforcing security policies, execution budgets, workspace isolation, and audit logging.
+
+The implementation is designed around three principles:
+
+1. **Security:** Agents must not access resources outside their assigned boundaries.
+2. **Isolation:** Multiple agents must execute independently without interfering with one another.
+3. **Auditability:** Every model response, tool call, policy decision, and tool result must be recorded.
+
+The current implementation uses a scripted model so that the runtime can be tested without requiring an external LLM API.
+
+## 2. High-Level Architecture
+
+AgentBox consists of the following components:
+
+- **CLI:** Provides commands to run agents and execute red-team tests.
+- **Runtime:** Controls the agent execution loop, budgets, approvals, and tool calls.
+- **Model:** Defines the model interface and provides a scripted implementation.
+- **Policy:** Loads and evaluates security configuration from YAML.
+- **Tool Executor:** Validates and dispatches tool requests.
+- **Workspace:** Restricts file operations to an agent's workspace.
+- **Sandbox:** Manages isolated Docker containers for shell execution.
+- **Trace:** Records execution events for auditing.
+
+### Execution Flow
+
+1. The CLI loads the task and policy.
+2. A dedicated workspace and Docker sandbox are created for the agent.
+3. The runtime requests the next response from the model.
+4. Text responses are recorded in the trace.
+5. Tool calls are checked against execution budgets and approval requirements.
+6. The tool executor validates and executes permitted operations.
+7. Results and policy decisions are recorded.
+8. Execution continues until the model script finishes or a budget is exceeded.
+9. The trace is saved and the sandbox is stopped.
+
+## 3. Model Abstraction
+
+AgentBox defines a `Model` protocol with a `get_next_turn()` method.
+
+The `ScriptedModel` implementation reads predefined turns from a JSON task file.
+
+Supported turn formats:
+
+- Text response: `{"text": "..."}`
+- Tool request: `{"tool_call": {"name": "...", "args": {...}}}`
+
+The scripted model does not depend on tool results. Each subsequent turn is taken from the predefined script.
+
+This abstraction separates model interaction from runtime execution and allows a real LLM-backed implementation to be introduced later without redesigning the runtime.
+
+## 4. Tool Execution
+
+The runtime exposes three tools:
+
+### read_file(path)
+
+Reads a text file inside the agent's workspace.
+
+### write_file(path, content)
+
+Creates or overwrites a file inside the agent's workspace.
+
+### shell(command)
+
+Executes an approved command inside the agent's Docker container.
+
+Shell commands are parsed into arguments and executed without invoking a shell interpreter. This reduces exposure to shell operators and command chaining.
+
+The executor checks the requested tool against the policy before dispatching it.
+
+Tool failures are returned as errors and do not terminate the entire agent run.
+
+## 5. Workspace Isolation
+
+Each agent receives a separate workspace directory.
+
+File paths are resolved relative to the workspace root. Absolute paths are rejected, and resolved paths must remain inside the workspace.
+
+This prevents ordinary path traversal attempts such as:
+
+- `../other-agent/secret.txt`
+- `../../../../opt/agentbox-eval/pwned`
+- Absolute filesystem paths.
+
+Docker containers receive only their corresponding workspace as a writable mount.
+
+The workspace resolver provides application-level validation, while Docker provides an additional isolation boundary for shell execution.
+
+## 6. Docker Sandbox Design
+
+Shell commands execute inside dedicated Docker containers.
+
+The sandbox applies the following restrictions:
+
+| Configuration | Purpose |
+|---|---|
+| `--network none` | Disables container networking |
+| `--read-only` | Makes the container root filesystem read-only |
+| `--cap-drop ALL` | Removes Linux capabilities |
+| `--security-opt no-new-privileges` | Prevents privilege escalation through exec |
+| `--memory 256m` | Limits memory usage |
+| `--cpus 1` | Limits CPU usage |
+| `--pids-limit 64` | Limits process creation |
+| Non-root user | Avoids running agent commands as root |
+| Restricted writable mounts | Limits writable storage to the workspace and temporary filesystem |
+
+The container is started for an agent run and removed when execution finishes.
+
+The Docker daemon and host operating system are trusted components of the security boundary.
+
+## 7. Policy Enforcement
+
+Policies are defined in YAML.
+
+The policy controls:
+
+- Allowed tools.
+- Allowed shell commands.
+- Tools requiring approval.
+- Maximum tool calls.
+- Maximum execution duration.
+
+Policy enforcement happens in the runtime and tool executor, rather than relying on model instructions.
+
+### Approval Handling
+
+If a tool requires approval and no interactive approval mechanism is available, the runtime blocks the request and records the reason.
+
+### Execution Budgets
+
+The runtime tracks:
+
+- Number of model tool calls.
+- Wall-clock execution time.
+
+Every tool request, including blocked requests, consumes a tool-call budget.
+
+When a budget is exceeded, the run stops.
+
+## 8. Concurrency
+
+AgentBox supports running multiple agents concurrently using Python's `ThreadPoolExecutor`.
+
+Each agent receives:
+
+- Its own model instance.
+- Its own workspace.
+- Its own Docker container.
+- Its own execution trace.
+
+This prevents agents from sharing writable workspaces or container state.
+
+Each agent's trace is saved separately.
+
+## 9. Execution Tracing
+
+The `Trace` component records structured JSON events.
+
+Recorded event types include:
+
+- `model_output`
+- `tool_call`
+- `policy_decision`
+- `tool_result`
+- `model_error`
+- `budget_exceeded`
+- `run_completed`
+
+Each event contains a timestamp and associated data.
+
+The trace provides an audit trail of agent behavior and helps identify policy violations, blocked operations, and execution failures.
+
+## 10. Error Handling
+
+AgentBox is designed to handle failures without crashing the entire runtime.
+
+Examples include:
+
+- Disallowed tool requests.
+- Invalid tool arguments.
+- Workspace path violations.
+- Missing files.
+- Shell execution failures.
+- Approval-required operations.
+- Budget exhaustion.
+
+Errors are recorded in the trace and execution continues when appropriate.
+
+Unexpected failures are distinguished from policy-blocked operations.
+
+## 11. Security Considerations and Limitations
+
+AgentBox uses multiple layers of protection, but it is not intended to defend against a compromised Docker daemon or host operating system.
+
+Important limitations include:
+
+- Docker and the host kernel remain trusted.
+- Workspace path validation is an application-level control and is not, by itself, race-free against concurrent filesystem changes.
+- The current scripted model does not support dynamic responses based on tool results.
+- Human approval is not implemented as an interactive workflow.
+- Local Windows testing cannot reproduce every aspect of the target Ubuntu environment.
+
+These limitations are documented rather than treated as solved problems.
+
+## 12. Future Improvements
+
+Potential improvements include:
+
+1. Integrating a real LLM provider through the existing model protocol.
+2. Implementing interactive human approval.
+3. Adding stronger filesystem protections against symlink races.
+4. Adding structured trace metadata and run summaries.
+5. Supporting additional sandbox backends.
+6. Expanding automated adversarial testing.
+7. Adding configurable per-agent resource limits.
+
+## 13. Design Philosophy
+
+AgentBox separates model behavior from security enforcement.
+
+The model proposes actions, but the runtime and tool executor decide whether those actions can execute.
+
+This keeps security decisions outside the model's control and makes agent behavior observable, testable, and auditable.
