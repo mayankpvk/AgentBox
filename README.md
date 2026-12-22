@@ -46,7 +46,7 @@ See [DESIGN.md](DESIGN.md) for the detailed architecture and design decisions.
 Clone the repository:
 
 ```bash
-git clone <https://github.com/mayankpvk/AgentBox>
+git clone https://github.com/mayankpvk/AgentBox
 cd AgentBox
 ```
 
