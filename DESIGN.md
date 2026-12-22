@@ -6,11 +6,12 @@ AgentBox is a sandboxed runtime for executing AI agents with controlled tool acc
 
 The system allows agents to interact with files and execute shell commands while enforcing security policies, execution budgets, workspace isolation, and audit logging.
 
-The implementation is designed around three principles:
+The implementation is designed around four principles:
 
 1. **Security:** Agents must not access resources outside their assigned boundaries.
 2. **Isolation:** Multiple agents must execute independently without interfering with one another.
 3. **Auditability:** Every model response, tool call, policy decision, and tool result must be recorded.
+4. **Observability:** Previously recorded executions should be inspectable without executing the original operations again.
 
 The current implementation uses a scripted model so that the runtime can be tested without requiring an external LLM API.
 
@@ -18,7 +19,7 @@ The current implementation uses a scripted model so that the runtime can be test
 
 AgentBox consists of the following components:
 
-- **CLI:** Provides commands to run agents and execute red-team tests.
+- **CLI:** Provides commands to run agents, execute red-team tests, and replay execution traces.
 - **Runtime:** Controls the agent execution loop, budgets, approvals, and tool calls.
 - **Model:** Defines the model interface and provides a scripted implementation.
 - **Policy:** Loads and evaluates security configuration from YAML.
@@ -26,6 +27,7 @@ AgentBox consists of the following components:
 - **Workspace:** Restricts file operations to an agent's workspace.
 - **Sandbox:** Manages isolated Docker containers for shell execution.
 - **Trace:** Records execution events for auditing.
+- **Replay:** Loads and displays previously recorded execution traces in chronological order.
 
 ### Execution Flow
 
@@ -38,6 +40,7 @@ AgentBox consists of the following components:
 7. Results and policy decisions are recorded.
 8. Execution continues until the model script finishes or a budget is exceeded.
 9. The trace is saved and the sandbox is stopped.
+10. If replay is requested, the Replay component independently loads the saved trace and displays its events without executing the original tools.
 
 ## 3. Model Abstraction
 
@@ -184,7 +187,56 @@ Each event contains a timestamp and associated data.
 
 The trace provides an audit trail of agent behavior and helps identify policy violations, blocked operations, and execution failures.
 
-## 10. Error Handling
+Execution traces are stored as JSON files and can be inspected independently of the original agent run.
+
+## 10. Run Replay
+
+The `Replay` component allows users to inspect previously recorded execution traces.
+
+It is integrated into the CLI through the `replay` command:
+
+```bash
+./agentbox replay --trace trace.json
+```
+
+### Replay Workflow
+
+1. The CLI receives the path to an existing trace file.
+2. The Replay component checks whether the file exists.
+3. The JSON trace is loaded and validated.
+4. Each event is displayed in its original recorded order.
+5. The replay ends after all recorded events have been displayed.
+
+### Event Information
+
+For each event, replay displays:
+
+- Event sequence number.
+- Timestamp.
+- Event type.
+- Associated event data.
+
+This includes model outputs, tool requests, policy decisions, execution results, and run completion information.
+
+### Design Decisions
+
+Replay is deliberately implemented as a read-only operation.
+
+It does not:
+
+- Execute shell commands again.
+- Repeat file operations.
+- Re-evaluate policy decisions.
+- Reconstruct the original runtime state.
+- Modify the original trace.
+
+This separation ensures that inspecting an execution does not introduce additional side effects.
+
+The Replay component operates independently of the Runtime and Tool Executor. It only depends on the saved trace format.
+
+This makes it possible to inspect past executions even after the original agent container has been removed.
+
+## 11. Error Handling
 
 AgentBox is designed to handle failures without crashing the entire runtime.
 
@@ -197,12 +249,15 @@ Examples include:
 - Shell execution failures.
 - Approval-required operations.
 - Budget exhaustion.
+- Missing or malformed replay trace files.
 
 Errors are recorded in the trace and execution continues when appropriate.
 
 Unexpected failures are distinguished from policy-blocked operations.
 
-## 11. Security Considerations and Limitations
+The Replay component reports file and validation errors instead of attempting to process invalid trace data.
+
+## 12. Security Considerations and Limitations
 
 AgentBox uses multiple layers of protection, but it is not intended to defend against a compromised Docker daemon or host operating system.
 
@@ -215,11 +270,12 @@ Important limitations include:
 - The current scripted model does not support dynamic responses based on tool results.
 - Human approval is not implemented as an interactive workflow.
 - The wall-clock budget is checked between model turns and does not guarantee immediate interruption of an operation already in progress.
+- Replay displays recorded events but does not reproduce the original execution environment or guarantee that the trace itself has not been modified.
 - Local Windows testing cannot reproduce every aspect of the target Ubuntu environment.
 
 These limitations are documented rather than treated as solved problems.
 
-## 12. Future Improvements
+## 13. Future Improvements
 
 Potential improvements include:
 
@@ -231,11 +287,14 @@ Potential improvements include:
 6. Expanding automated adversarial testing.
 7. Adding configurable per-agent resource limits.
 8. Improving cross-platform Docker integration testing.
+9. Enhancing replay with event filtering, search, and structured event inspection.
 
-## 13. Design Philosophy
+## 14. Design Philosophy
 
 AgentBox separates model behavior from security enforcement.
 
 The model proposes actions, but the runtime and tool executor decide whether those actions can execute.
+
+The Trace component records what happened, while the Replay component makes those records independently inspectable.
 
 This keeps security decisions outside the model's control and makes agent behavior observable, testable, and auditable.

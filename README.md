@@ -4,7 +4,7 @@
 
 AgentBox provides an isolated environment where AI agents can execute tools while enforcing security policies and resource limits.
 
-Built with Python and Docker, AgentBox supports concurrent agent execution, per-agent workspace isolation, and automated red-team testing.
+Built with Python and Docker, AgentBox supports concurrent agent execution, per-agent workspace isolation, automated red-team testing, and replay of previously recorded execution traces.
 
 ## Features
 
@@ -16,12 +16,13 @@ Built with Python and Docker, AgentBox supports concurrent agent execution, per-
 - **Audit tracing:** Records model responses, tool calls, policy decisions, and tool results.
 - **Concurrent agents:** Supports multiple isolated agents running simultaneously.
 - **Red-team testing:** Executes adversarial scenarios to evaluate security boundaries.
+- **Run replay:** Loads and displays previously recorded execution traces in chronological order without re-executing tools.
 
 ## Architecture
 
 | Component | Responsibility |
 |---|---|
-| CLI | Starts agent runs and red-team tests |
+| CLI | Starts agent runs, red-team tests, and trace replay |
 | Runtime | Controls execution and enforces budgets |
 | Model | Provides scripted model responses through a common interface |
 | Policy | Loads security rules from YAML |
@@ -29,6 +30,7 @@ Built with Python and Docker, AgentBox supports concurrent agent execution, per-
 | Workspace | Restricts file operations to an agent workspace |
 | Sandbox | Manages restricted Docker containers |
 | Trace | Records structured execution events |
+| Replay | Loads and displays previously recorded execution traces |
 
 See [DESIGN.md](DESIGN.md) for detailed architecture and design decisions.
 
@@ -113,6 +115,24 @@ The included attacks target:
 
 See [REDTEAM.md](REDTEAM.md) for attack descriptions, observed results, evidence, and limitations.
 
+## Run Replay
+
+Replay a previously recorded execution trace:
+
+```bash
+./agentbox replay --trace trace.json
+```
+
+Replay displays recorded events in their original chronological order, including:
+
+- Model outputs.
+- Tool calls and arguments.
+- Policy decisions.
+- Tool execution results.
+- Run completion events.
+
+Replay is read-only and does not execute tools or repeat the original agent actions.
+
 ## Running Tests
 
 Run the test suite:
@@ -136,6 +156,7 @@ AgentBox/
 │       ├── workspace.py
 │       ├── sandbox.py
 │       ├── trace.py
+│       ├── replay.py
 │       └── redteam.py
 ├── tests/
 ├── examples/
@@ -163,6 +184,7 @@ Implemented capabilities:
 - Structured execution traces.
 - Concurrent agent execution.
 - Three red-team attack scenarios.
+- Read-only execution trace replay.
 
 ## Documentation
 

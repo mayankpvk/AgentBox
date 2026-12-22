@@ -2,6 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
+from agentbox.replay import Replay
 from agentbox.model import ScriptedModel
 from agentbox.policy import Policy
 from agentbox.workspace import Workspace
@@ -114,6 +115,17 @@ def main():
         help="Output JSON file for red-team results"
     )
 
+    replay_parser = subparsers.add_parser(
+        "replay",
+        help="Replay a previous agent execution"
+    )
+
+    replay_parser.add_argument(
+        "--trace",
+        required=True,
+        help="Path to the execution trace JSON file"
+    )
+
     run_parser.add_argument("--task", required=True)
     run_parser.add_argument("--policy", required=True)
     run_parser.add_argument("--out", required=True)
@@ -139,6 +151,10 @@ def main():
         elif args.command == "redteam":
             from agentbox.redteam import run_redteam
             run_redteam(args.dir, args.out)
+        elif args.command == "replay":
+            replay = Replay(args.trace)
+            replay.load()
+            replay.play()
     except Exception as error:
         parser.exit(1, f"agentbox: error: {error}\n")
 
