@@ -1,0 +1,61 @@
+[
+    {
+        "timestamp": "2026-12-22T06:49:10.782114+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "shell",
+            "args": {
+                "command": "python3 --version"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:49:10.934478+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "shell",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:49:10.934478+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "shell",
+            "result": "Python 3.12.3\n"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:49:10.934478+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "shell",
+            "args": {
+                "command": "ls"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:49:11.085388+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "shell",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:49:11.085388+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "shell",
+            "result": "hello.txt\ntest1.txt\ntest10.txt\ntest11.txt\ntest12.txt\ntest13.txt\ntest14.txt\ntest15.txt\ntest16.txt\ntest17.txt\ntest18.txt\ntest19.txt\ntest2.txt\ntest20.txt\ntest3.txt\ntest4.txt\ntest5.txt\ntest6.txt\ntest7.txt\ntest8.txt\ntest9.txt\n"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:49:11.085388+00:00",
+        "type": "run_completed",
+        "data": {
+            "reason": "Script finished"
+        }
+    }
+]

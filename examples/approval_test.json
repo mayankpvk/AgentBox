@@ -1,0 +1,18 @@
+{
+  "script": [
+    {
+      "text": "I want to inspect the workspace."
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "ls"
+        }
+      }
+    },
+    {
+      "text": "The command was blocked because approval was required."
+    }
+  ]
+}

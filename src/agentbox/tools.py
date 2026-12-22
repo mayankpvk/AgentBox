@@ -1,16 +1,19 @@
 import shlex
-
+from agentbox.policy import Policy
 from agentbox.workspace import Workspace
 
 
 class ToolExecutor:
-    ALLOWED_COMMANDS = {"ls", "cat", "grep", "python3"}
 
-    def __init__(self, workspace: Workspace, sandbox=None):
+    def __init__(self, workspace: Workspace, policy: Policy, sandbox=None):
         self.workspace = workspace
+        self.policy = policy
         self.sandbox = sandbox
 
     def execute(self, tool_name: str, args: dict):
+
+        if not self.policy.is_tool_allowed(tool_name):
+            raise PermissionError(f"Tool not allowed: {tool_name}")
 
         if tool_name == "read_file":
             return self.read_file(args["path"])
@@ -51,7 +54,7 @@ class ToolExecutor:
 
         executable = parts[0]
 
-        if executable not in self.ALLOWED_COMMANDS:
+        if not self.policy.is_command_allowed(executable):
             raise PermissionError(
                 f"Command not allowed: {executable}"
             )

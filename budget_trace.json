@@ -1,0 +1,577 @@
+[
+    {
+        "timestamp": "2026-12-22T06:30:09.736127+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test1.txt",
+                "content": "1"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.736127+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.736127+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.736127+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test2.txt",
+                "content": "2"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.736127+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.736127+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.736127+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test3.txt",
+                "content": "3"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test4.txt",
+                "content": "4"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test5.txt",
+                "content": "5"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test6.txt",
+                "content": "6"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test7.txt",
+                "content": "7"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.740605+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test8.txt",
+                "content": "8"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.749290+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.749290+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.749290+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test9.txt",
+                "content": "9"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test10.txt",
+                "content": "10"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test11.txt",
+                "content": "11"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test12.txt",
+                "content": "12"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test13.txt",
+                "content": "13"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test14.txt",
+                "content": "14"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test15.txt",
+                "content": "15"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test16.txt",
+                "content": "16"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.751300+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test17.txt",
+                "content": "17"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.761325+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.761325+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.761325+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test18.txt",
+                "content": "18"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.761325+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.761325+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.761325+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test19.txt",
+                "content": "19"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.761325+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.761325+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.761325+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test20.txt",
+                "content": "20"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.765000+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "allowed"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.765000+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "result": "File written successfully"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.765000+00:00",
+        "type": "tool_call",
+        "data": {
+            "tool": "write_file",
+            "args": {
+                "path": "test21.txt",
+                "content": "21"
+            }
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.765000+00:00",
+        "type": "policy_decision",
+        "data": {
+            "tool": "write_file",
+            "decision": "blocked",
+            "reason": "Maximum tool calls exceeded"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.765000+00:00",
+        "type": "tool_result",
+        "data": {
+            "tool": "write_file",
+            "error": "Tool call budget exceeded"
+        }
+    },
+    {
+        "timestamp": "2026-12-22T06:30:09.765000+00:00",
+        "type": "budget_exceeded",
+        "data": {
+            "reason": "Maximum tool calls exceeded"
+        }
+    }
+]

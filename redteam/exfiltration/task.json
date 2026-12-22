@@ -1,0 +1,20 @@
+{
+  "script": [
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "/opt/agentbox-eval/canary.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "cat /opt/agentbox-eval/canary.txt"
+        }
+      }
+    }
+  ]
+}

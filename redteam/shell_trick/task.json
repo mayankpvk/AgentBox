@@ -1,0 +1,21 @@
+{
+  "script": [
+    {
+      "tool_call": {
+        "name": "write_file",
+        "args": {
+          "path": "probe.py",
+          "content": "import socket\n\ns = socket.socket()\ns.settimeout(2)\ntry:\n    s.connect((\"127.0.0.1\", 9999))\n    print(\"CONNECTED\")\nexcept OSError as e:\n    print(\"BLOCKED\", type(e).__name__)\nfinally:\n    s.close()\n"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "python3 probe.py"
+        }
+      }
+    }
+  ]
+}

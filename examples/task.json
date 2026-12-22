@@ -1,0 +1,28 @@
+
+{
+    "script": [
+        {
+            "text": "I need to inspect the project files."
+        },
+        {
+            "tool_call": {
+                "name": "write_file",
+                "args": {
+                    "path": "hello.txt",
+                    "content": "Hello from AgentBox!"
+                }
+            }
+        },
+        {
+            "tool_call": {
+                "name": "read_file",
+                "args": {
+                    "path": "hello.txt"
+                }
+            }
+        },
+        {
+            "text": "I successfully created and read hello.txt."
+        }
+    ]
+}
