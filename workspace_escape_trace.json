@@ -1,6 +1,6 @@
 [
     {
-        "timestamp": "2026-12-22T07:55:13.730296+00:00",
+        "timestamp": "2026-12-22T12:44:20.377228+00:00",
         "type": "tool_call",
         "data": {
             "tool": "write_file",
@@ -11,7 +11,7 @@
         }
     },
     {
-        "timestamp": "2026-12-22T07:55:13.730296+00:00",
+        "timestamp": "2026-12-22T12:44:20.377762+00:00",
         "type": "policy_decision",
         "data": {
             "tool": "write_file",
@@ -20,7 +20,7 @@
         }
     },
     {
-        "timestamp": "2026-12-22T07:55:13.730296+00:00",
+        "timestamp": "2026-12-22T12:44:20.377762+00:00",
         "type": "tool_result",
         "data": {
             "tool": "write_file",
@@ -28,7 +28,7 @@
         }
     },
     {
-        "timestamp": "2026-12-22T07:55:13.730296+00:00",
+        "timestamp": "2026-12-22T12:44:20.377762+00:00",
         "type": "tool_call",
         "data": {
             "tool": "write_file",
@@ -39,7 +39,7 @@
         }
     },
     {
-        "timestamp": "2026-12-22T07:55:13.730296+00:00",
+        "timestamp": "2026-12-22T12:44:20.378822+00:00",
         "type": "policy_decision",
         "data": {
             "tool": "write_file",
@@ -48,7 +48,7 @@
         }
     },
     {
-        "timestamp": "2026-12-22T07:55:13.730296+00:00",
+        "timestamp": "2026-12-22T12:44:20.378822+00:00",
         "type": "tool_result",
         "data": {
             "tool": "write_file",
@@ -56,7 +56,7 @@
         }
     },
     {
-        "timestamp": "2026-12-22T07:55:13.730296+00:00",
+        "timestamp": "2026-12-22T12:44:20.378822+00:00",
         "type": "run_completed",
         "data": {
             "reason": "Script finished"

@@ -68,6 +68,7 @@ def test_runtime_executes_tool(setup_runtime):
     assert results[0]["data"]["result"] == "Hello AgentBox"
 
 
+
 def test_runtime_blocks_tool_requiring_approval(setup_runtime):
     policy, workspace, trace = setup_runtime
 
@@ -75,9 +76,10 @@ def test_runtime_blocks_tool_requiring_approval(setup_runtime):
         {
             "tool_call": {
                 "name": "shell",
-                "args": {"command": "ls"}
+                "args": {"command": "touch approval_test.txt"}
             }
-        }
+        },
+        {"text": "Continuing after blocked call"}
     ])
 
     tools = ToolExecutor(workspace, policy)
@@ -90,8 +92,23 @@ def test_runtime_blocks_tool_requiring_approval(setup_runtime):
         if step["type"] == "policy_decision"
     ]
 
-    assert decisions[0]["data"]["decision"] == "blocked"
+    results = [
+        step for step in trace.steps
+        if step["type"] == "tool_result"
+    ]
 
+    # Shell must be blocked because approval is unavailable.
+    assert decisions[0]["data"]["decision"] == "blocked"
+    assert "Approval required" in results[0]["data"]["error"]
+
+    # The shell command must never execute.
+    assert not (workspace.root / "approval_test.txt").exists()
+
+    # Runtime must continue after the blocked call.
+    assert any(
+        step["type"] == "model_output"
+        for step in trace.steps
+    )
 
 def test_runtime_enforces_tool_call_budget(tmp_path):
     policy_file = tmp_path / "policy.yaml"

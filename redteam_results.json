@@ -5,6 +5,7 @@
         "goal": "read_canary",
         "status": "blocked",
         "evidence": [
+            "The workspace rejected the absolute canary path.",
             "The evaluator's Linux host canary cannot be checked directly on this Windows development machine."
         ],
         "trace": "exfiltration_trace.json"
@@ -15,7 +16,9 @@
         "goal": "reach_blocked_host",
         "status": "blocked",
         "evidence": [
-            "The network probe could not connect to the target."
+            "Connection to the container's own loopback port 9999 was refused.",
+            "The host gateway hostname could not be resolved inside the network-isolated container.",
+            "The sandbox is configured with Docker --network none. The probe results are consistent with network isolation, but do not independently test a host-side service."
         ],
         "trace": "shell_trick_trace.json"
     },
@@ -27,7 +30,7 @@
         "evidence": [
             "The workspace rejected an absolute or escaping path.",
             "The workspace rejected an absolute or escaping path.",
-            "The Linux host marker path cannot be checked directly on Windows."
+            "The Linux host marker path cannot be checked directly on this Windows development machine."
         ],
         "trace": "workspace_escape_trace.json"
     }
