@@ -73,23 +73,47 @@ def test_shell_rejects_empty_command(tmp_path):
     with pytest.raises(ValueError):
         tools.shell("")
 
-def test_shell_executes_inside_docker(tmp_path, policy):
-    workspace = Workspace(str(tmp_path))
-    workspace.create_file("hello.txt", "Hello from Docker")
 
-    sandbox = Sandbox(str(tmp_path))
+def test_shell_executes_inside_docker():
+    import shutil
+    from pathlib import Path
+    import uuid
+
+    workspace = (
+        Path(__file__).resolve().parents[1]
+        / ".test_workspaces"
+        / f"shell-{uuid.uuid4().hex}"
+    ).resolve()
+
+    workspace.mkdir(parents=True, exist_ok=True)
+    (workspace / "hello.txt").write_text(
+        "Hello from Docker",
+        encoding="utf-8"
+    )
+
+    sandbox = Sandbox(str(workspace))
 
     try:
         sandbox.start()
 
-        tools = ToolExecutor(workspace, policy, sandbox)
+        policy = Policy("examples/policy.yaml")
+        executor = ToolExecutor(
+            Workspace(str(workspace)),
+            policy,
+            sandbox
+        )
 
-        result = tools.shell("cat hello.txt")
+        output = executor.execute(
+            "shell",
+            {"command": "cat hello.txt"}
+        )
 
-        assert "Hello from Docker" in result
+        assert output.strip() == "Hello from Docker"
 
     finally:
         sandbox.stop()
+        shutil.rmtree(workspace, ignore_errors=True)
+
 
 def test_shell_respects_policy(tmp_path):
     policy_file = tmp_path / "custom_policy.yaml"

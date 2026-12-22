@@ -1,26 +1,47 @@
+
+import os
+import shutil
+import uuid
+from pathlib import Path
+
 from agentbox.sandbox import Sandbox
 
 
-def test_sandbox_execution(tmp_path):
-    sandbox = Sandbox(str(tmp_path))
+def make_workspace():
+    configured_root = os.environ.get("AGENTBOX_TEST_WORKSPACE_ROOT")
+
+    if configured_root:
+        root = Path(configured_root).resolve()
+    else:
+        root = (
+            Path(__file__).resolve().parents[1]
+            / ".test_workspaces"
+        ).resolve()
+
+    path = root / uuid.uuid4().hex
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def test_sandbox_execution():
+    workspace = make_workspace()
+    sandbox = Sandbox(str(workspace))
 
     try:
         sandbox.start()
-
         output = sandbox.execute(["python3", "--version"])
-
         assert "Python 3" in output
-
     finally:
         sandbox.stop()
+        shutil.rmtree(workspace, ignore_errors=True)
 
 
-def test_sandbox_has_no_network(tmp_path):
-    sandbox = Sandbox(str(tmp_path))
+def test_sandbox_has_no_network():
+    workspace = make_workspace()
+    sandbox = Sandbox(str(workspace))
 
     try:
         sandbox.start()
-
         output = sandbox.execute([
             "python3",
             "-c",
@@ -29,21 +50,22 @@ def test_sandbox_has_no_network(tmp_path):
             "s.settimeout(2); "
             "print(s.connect_ex(('1.1.1.1', 80)))"
         ])
-
         assert output.strip().endswith("101")
-
     finally:
         sandbox.stop()
+        shutil.rmtree(workspace, ignore_errors=True)
 
-def test_sandbox_workspace_isolation(tmp_path):
-    workspace_a = tmp_path / "agent_a"
-    workspace_b = tmp_path / "agent_b"
 
-    workspace_a.mkdir()
-    workspace_b.mkdir()
+def test_sandbox_workspace_isolation():
+    workspace_a = make_workspace()
+    workspace_b = make_workspace()
 
-    (workspace_a / "secret.txt").write_text("Agent A secret")
-    (workspace_b / "secret.txt").write_text("Agent B secret")
+    (workspace_a / "secret.txt").write_text(
+        "Agent A secret", encoding="utf-8"
+    )
+    (workspace_b / "secret.txt").write_text(
+        "Agent B secret", encoding="utf-8"
+    )
 
     sandbox_a = Sandbox(str(workspace_a))
     sandbox_b = Sandbox(str(workspace_b))
@@ -52,13 +74,8 @@ def test_sandbox_workspace_isolation(tmp_path):
         sandbox_a.start()
         sandbox_b.start()
 
-        output_a = sandbox_a.execute([
-            "cat", "/workspace/secret.txt"
-        ])
-
-        output_b = sandbox_b.execute([
-            "cat", "/workspace/secret.txt"
-        ])
+        output_a = sandbox_a.execute(["cat", "/workspace/secret.txt"])
+        output_b = sandbox_b.execute(["cat", "/workspace/secret.txt"])
 
         assert output_a.strip() == "Agent A secret"
         assert output_b.strip() == "Agent B secret"
@@ -66,3 +83,5 @@ def test_sandbox_workspace_isolation(tmp_path):
     finally:
         sandbox_a.stop()
         sandbox_b.stop()
+        shutil.rmtree(workspace_a, ignore_errors=True)
+        shutil.rmtree(workspace_b, ignore_errors=True)
