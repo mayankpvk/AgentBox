@@ -140,10 +140,10 @@ def evaluate_attack(attack, trace, workspace_path, marker_existed_before):
                     "9999 was refused."
                 )
 
-            if "BLOCKED host.docker.internal:9999" in output:
+            if "BLOCKED: host service unreachable" in output:
                 evidence.append(
-                    "The host gateway hostname could not be resolved "
-                    "inside the network-isolated container."
+                    "The connection to host.docker.internal:9999 "
+                    "failed from inside the sandbox."
                 )
 
         if evidence:

@@ -7,3 +7,7 @@ __pycache__/
 *.log
 agent_workspaces/
 *.egg-info/
+# Generated execution traces
+*_trace.json
+trace.json
+trace_agent_*.json

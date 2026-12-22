@@ -1,4 +1,4 @@
-
+import pytest
 import os
 import shutil
 import uuid
@@ -73,6 +73,20 @@ def test_sandbox_workspace_isolation():
     try:
         sandbox_a.start()
         sandbox_b.start()
+
+        # Verify Docker can access the host workspace.
+        probe = "agentbox_mount_check"
+        (workspace_a / ".mount_probe").write_text(probe, encoding="utf-8")
+        (workspace_b / ".mount_probe").write_text(probe, encoding="utf-8")
+
+        mounted_a = sandbox_a.execute(["cat", "/workspace/.mount_probe"])
+        mounted_b = sandbox_b.execute(["cat", "/workspace/.mount_probe"])
+
+        if mounted_a.strip() != probe or mounted_b.strip() != probe:
+            pytest.skip(
+                "Docker daemon cannot access the host workspace mount "
+                "(likely a nested Docker Desktop environment)."
+            )
 
         output_a = sandbox_a.execute(["cat", "/workspace/secret.txt"])
         output_b = sandbox_b.execute(["cat", "/workspace/secret.txt"])

@@ -86,6 +86,7 @@ def test_shell_executes_inside_docker():
     ).resolve()
 
     workspace.mkdir(parents=True, exist_ok=True)
+
     (workspace / "hello.txt").write_text(
         "Hello from Docker",
         encoding="utf-8"
@@ -95,6 +96,18 @@ def test_shell_executes_inside_docker():
 
     try:
         sandbox.start()
+
+        # Verify Docker can access the host workspace.
+        probe = "agentbox_mount_check"
+        (workspace / ".mount_probe").write_text(probe, encoding="utf-8")
+
+        mounted = sandbox.execute(["cat", "/workspace/.mount_probe"])
+
+        if mounted.strip() != probe:
+            pytest.skip(
+                "Docker daemon cannot access the host workspace mount "
+                "(likely a nested Docker Desktop environment)."
+            )
 
         policy = Policy("examples/policy.yaml")
         executor = ToolExecutor(

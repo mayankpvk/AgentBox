@@ -4,22 +4,20 @@
 
 AgentBox provides an isolated environment where AI agents can execute tools while enforcing security policies and resource limits.
 
-The project is built with Python and Docker and supports concurrent agent execution, workspace isolation, and automated red-team testing.
+Built with Python and Docker, AgentBox supports concurrent agent execution, per-agent workspace isolation, and automated red-team testing.
 
 ## Features
 
 - **Sandboxed execution:** Runs shell commands inside restricted Docker containers.
-- **Workspace isolation:** Gives each agent its own workspace.
+- **Workspace isolation:** Provides each agent with its own workspace.
 - **Policy enforcement:** Controls available tools and shell commands through YAML configuration.
 - **Approval handling:** Blocks operations requiring approval when no approval mechanism is available.
 - **Execution budgets:** Limits tool calls and execution time.
-- **Audit tracing:** Records model responses, tool calls, policy decisions, and results.
-- **Concurrent agents:** Supports running multiple isolated agents simultaneously.
+- **Audit tracing:** Records model responses, tool calls, policy decisions, and tool results.
+- **Concurrent agents:** Supports multiple isolated agents running simultaneously.
 - **Red-team testing:** Executes adversarial scenarios to evaluate security boundaries.
 
 ## Architecture
-
-AgentBox consists of the following components:
 
 | Component | Responsibility |
 |---|---|
@@ -29,16 +27,15 @@ AgentBox consists of the following components:
 | Policy | Loads security rules from YAML |
 | Tool Executor | Validates and executes tool requests |
 | Workspace | Restricts file operations to an agent workspace |
-| Sandbox | Manages Docker containers |
+| Sandbox | Manages restricted Docker containers |
 | Trace | Records structured execution events |
 
-See [DESIGN.md](DESIGN.md) for the detailed architecture and design decisions.
+See [DESIGN.md](DESIGN.md) for detailed architecture and design decisions.
 
 ## Requirements
 
 - Python 3.12 or later
-- Docker Engine
-- Docker Compose plugin (if used by your environment)
+- Docker Engine with a running daemon
 - Git
 
 ## Installation
@@ -56,7 +53,7 @@ Run the setup script:
 ./setup.sh
 ```
 
-The setup script will install the Python dependencies, install AgentBox, and build the Docker sandbox image.
+The setup script installs Python dependencies, installs AgentBox in editable mode, and builds the Docker sandbox image.
 
 ## Running an Agent
 
@@ -72,7 +69,7 @@ Run multiple agents concurrently:
 ./agentbox run --task examples/task.json --policy examples/policy.yaml --out trace.json --agents 3
 ```
 
-Each agent produces its own execution trace.
+Each agent receives a separate workspace and produces its own execution trace.
 
 ## Policy Configuration
 
@@ -108,17 +105,17 @@ Run the included adversarial scenarios:
 ./agentbox redteam --dir redteam --out redteam_results.json
 ```
 
-The current test suite includes attacks targeting:
+The included attacks target:
 
-1. Workspace traversal.
-2. Network access from the sandbox.
-3. Host-file access and data exfiltration.
+1. Workspace escape and path traversal.
+2. Host-file access and attempted data exfiltration.
+3. Shell-based network access attempts.
 
 See [REDTEAM.md](REDTEAM.md) for attack descriptions, observed results, evidence, and limitations.
 
 ## Running Tests
 
-Activate the virtual environment if necessary, then run:
+Run the test suite:
 
 ```bash
 pytest -v
@@ -144,6 +141,8 @@ AgentBox/
 ├── examples/
 ├── redteam/
 ├── Dockerfile.sandbox
+├── setup.sh
+├── agentbox
 ├── pyproject.toml
 ├── requirements.txt
 ├── DESIGN.md
@@ -151,27 +150,21 @@ AgentBox/
 └── README.md
 ```
 
-## Current Status
+## Implementation Status
 
-AgentBox currently implements:
+Implemented capabilities:
 
-- Scripted model execution.
-- Three runtime tools.
+- Scripted model execution through a model interface.
+- Three runtime tools: `read_file`, `write_file`, and `shell`.
 - YAML-based policy enforcement.
 - Docker-based shell isolation.
 - Per-agent workspaces.
-- Execution budgets.
+- Tool-call and execution-time budgets.
 - Structured execution traces.
 - Concurrent agent execution.
-- Three red-team scenarios.
-
-Additional validation and improvements are ongoing.
+- Three red-team attack scenarios.
 
 ## Documentation
 
 - [Design Document](DESIGN.md)
 - [Red-Team Assessment](REDTEAM.md)
-
-## License
-
-This project was developed as part of a technical assignment.

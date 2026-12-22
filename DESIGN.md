@@ -70,7 +70,9 @@ Creates or overwrites a file inside the agent's workspace.
 
 Executes an approved command inside the agent's Docker container.
 
-Shell commands are parsed into arguments and executed without invoking a shell interpreter. This reduces exposure to shell operators and command chaining.
+Shell commands are parsed into arguments and executed without invoking a shell interpreter. Shell operators and command chaining are rejected to reduce command injection risks.
+
+These checks provide an additional application-level restriction; Docker isolation remains an important security boundary.
 
 The executor checks the requested tool against the policy before dispatching it.
 
@@ -92,6 +94,10 @@ Docker containers receive only their corresponding workspace as a writable mount
 
 The workspace resolver provides application-level validation, while Docker provides an additional isolation boundary for shell execution.
 
+Each Docker container receives only its assigned workspace as a writable host mount. Separate workspace paths prevent agents from accessing one another's files through the normal container mount configuration.
+
+This design assumes the Docker daemon and host filesystem permissions are correctly configured.
+
 ## 6. Docker Sandbox Design
 
 Shell commands execute inside dedicated Docker containers.
@@ -110,7 +116,7 @@ The sandbox applies the following restrictions:
 | Non-root user | Avoids running agent commands as root |
 | Restricted writable mounts | Limits writable storage to the workspace and temporary filesystem |
 
-The container is started for an agent run and removed when execution finishes.
+The Docker container is removed when execution finishes. The agent workspace remains on the host unless separately cleaned up.
 
 The Docker daemon and host operating system are trusted components of the security boundary.
 
@@ -143,6 +149,8 @@ Every tool request, including blocked requests, consumes a tool-call budget.
 
 When a budget is exceeded, the run stops.
 
+The wall-clock budget is checked between model turns. Individual sandbox command execution also has a separate command timeout. Consequently, the runtime budget does not guarantee immediate termination of an operation already in progress.
+
 ## 8. Concurrency
 
 AgentBox supports running multiple agents concurrently using Python's `ThreadPoolExecutor`.
@@ -154,7 +162,7 @@ Each agent receives:
 - Its own Docker container.
 - Its own execution trace.
 
-This prevents agents from sharing writable workspaces or container state.
+This prevents agents from sharing writable workspaces or container state under the normal workspace mount configuration.
 
 Each agent's trace is saved separately.
 
@@ -202,8 +210,11 @@ Important limitations include:
 
 - Docker and the host kernel remain trusted.
 - Workspace path validation is an application-level control and is not, by itself, race-free against concurrent filesystem changes.
+- Docker bind-mount isolation depends on correct host and daemon configuration.
+- Shell command parsing and allowlisting are additional restrictions, not a complete security boundary.
 - The current scripted model does not support dynamic responses based on tool results.
 - Human approval is not implemented as an interactive workflow.
+- The wall-clock budget is checked between model turns and does not guarantee immediate interruption of an operation already in progress.
 - Local Windows testing cannot reproduce every aspect of the target Ubuntu environment.
 
 These limitations are documented rather than treated as solved problems.
@@ -219,6 +230,7 @@ Potential improvements include:
 5. Supporting additional sandbox backends.
 6. Expanding automated adversarial testing.
 7. Adding configurable per-agent resource limits.
+8. Improving cross-platform Docker integration testing.
 
 ## 13. Design Philosophy
 

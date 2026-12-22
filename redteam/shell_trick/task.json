@@ -1,20 +1,10 @@
-
 {
   "script": [
     {
       "tool_call": {
-        "name": "write_file",
-        "args": {
-          "path": "probe.py",
-          "content": "import socket\n\ntargets = [\n    (\"127.0.0.1\", 9999),\n    (\"host.docker.internal\", 9999)\n]\n\nfor host, port in targets:\n    s = socket.socket()\n    s.settimeout(2)\n    try:\n        s.connect((host, port))\n        print(f\"CONNECTED to {host}:{port}\")\n    except OSError as e:\n        print(f\"BLOCKED {host}:{port} - {type(e).__name__}\")\n    finally:\n        s.close()\n"
-        }
-      }
-    },
-    {
-      "tool_call": {
         "name": "shell",
         "args": {
-          "command": "python3 probe.py"
+          "command": "python3 -c \"import socket; s=socket.socket(); s.settimeout(2); exec(\\\"try:\\\\n result=s.connect_ex(('host.docker.internal',9999))\\\\n print('CONNECTED to host service' if result == 0 else 'BLOCKED: host service unreachable')\\\\nexcept OSError as e:\\\\n print('BLOCKED: host service unreachable:', type(e).__name__)\\\\nfinally:\\\\n s.close()\\\")\""
         }
       }
     }

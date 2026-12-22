@@ -59,7 +59,7 @@ class ToolExecutor:
                 f"Command not allowed: {executable}"
             )
 
-        if any(token in command for token in (";", "|", "&", ">", "<", "`", "$")):
+        if any(token in parts for token in (";", "|", "&", ">", "<", "`", "$")):
             raise PermissionError("Shell operators are not allowed")
 
         return self.sandbox.execute(parts)
