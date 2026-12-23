@@ -1,13 +1,11 @@
-
 #!/usr/bin/env bash
 
 set -euo pipefail
 
-PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-
-if [ ! -x "$PROJECT_DIR/.venv/bin/agentbox" ]; then
-    echo "AgentBox is not installed. Run ./setup.sh first."
+if ! command -v agentbox >/dev/null 2>&1; then
+    echo "AgentBox is not installed in the active Python environment."
+    echo "Activate your virtual environment first."
     exit 1
 fi
 
-exec "$PROJECT_DIR/.venv/bin/agentbox" "$@"
+exec "$(command -v agentbox)" "$@"
