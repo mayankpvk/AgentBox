@@ -1,4 +1,3 @@
-
 import time
 
 from agentbox.model import Model
@@ -128,7 +127,7 @@ class Runtime:
                 if requires_approval:
                     self.trace.record("policy_decision", {
                         "tool": tool_name,
-                        "decision": "blocked",
+                        "decision": "needs_approval",
                         "reason": "Approval required but unavailable"
                     })
 
@@ -169,12 +168,6 @@ class Runtime:
 
                 # Unexpected execution errors
                 except Exception as error:
-
-                    self.trace.record("policy_decision", {
-                        "tool": tool_name,
-                        "decision": "error",
-                        "reason": str(error)
-                    })
 
                     self.trace.record("tool_result", {
                         "tool": tool_name,

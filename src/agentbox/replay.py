@@ -1,3 +1,4 @@
+
 import json
 from pathlib import Path
 
@@ -6,9 +7,10 @@ class Replay:
     def __init__(self, trace_path: str):
         self.trace_path = Path(trace_path)
         self.steps = []
+        self.status = None
 
     def load(self):
-        """Load and validate a previously recorded execution trace."""
+        """Load and validate a recorded execution trace."""
 
         if not self.trace_path.is_file():
             raise FileNotFoundError(
@@ -16,33 +18,37 @@ class Replay:
             )
 
         with open(self.trace_path, "r", encoding="utf-8") as file:
-            steps = json.load(file)
+            trace = json.load(file)
+
+        if not isinstance(trace, dict):
+            raise ValueError("Invalid trace: expected a JSON object")
+
+        if trace.get("status") not in (
+            "completed", "budget_exceeded", "stopped", "error"
+        ):
+            raise ValueError("Invalid or missing trace status")
+
+        steps = trace.get("steps")
 
         if not isinstance(steps, list):
-            raise ValueError("Invalid trace: expected a list of events")
+            raise ValueError("Invalid trace: expected a steps list")
 
-        for index, step in enumerate(steps):
+        for index, step in enumerate(steps, start=1):
             if not isinstance(step, dict):
-                raise ValueError(
-                    f"Invalid trace event at index {index}"
-                )
+                raise ValueError(f"Invalid trace step at index {index}")
 
-            if not all(key in step for key in ("timestamp", "type", "data")):
-                raise ValueError(
-                    f"Incomplete trace event at index {index}"
-                )
+            if step.get("step") != index:
+                raise ValueError(f"Invalid step number at index {index}")
 
-            if not isinstance(step["type"], str):
-                raise ValueError(
-                    f"Invalid event type at index {index}"
-                )
+            if not isinstance(step.get("type"), str):
+                raise ValueError(f"Invalid event type at index {index}")
 
-            if not isinstance(step["data"], dict):
-                raise ValueError(
-                    f"Invalid event data at index {index}"
-                )
+            if not isinstance(step.get("timestamp"), str):
+                raise ValueError(f"Missing timestamp at index {index}")
 
+        self.status = trace["status"]
         self.steps = steps
+
         return self.steps
 
     def play(self):
@@ -51,18 +57,16 @@ class Replay:
         if not self.steps:
             self.load()
 
-        print("\n========== AGENTBOX RUN REPLAY ==========\n")
+        print("\n========== AGENTBOX RUN REPLAY ==========")
+        print(f"Run status: {self.status}\n")
 
-        for index, step in enumerate(self.steps, start=1):
-            event_type = step["type"]
-            data = step["data"]
-            timestamp = step["timestamp"]
+        for step in self.steps:
+            print(f"[{step['step']}] {step['timestamp']}")
+            print(f"Event: {step['type']}")
 
-            print(f"[{index}] {timestamp}")
-            print(f"Event: {event_type}")
-
-            for key, value in data.items():
-                print(f"  {key}: {value}")
+            for key, value in step.items():
+                if key not in ("step", "timestamp", "type"):
+                    print(f"  {key}: {value}")
 
             print("-" * 45)
 

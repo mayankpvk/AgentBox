@@ -1,4 +1,3 @@
-
 import json
 import platform
 from pathlib import Path
@@ -36,7 +35,7 @@ def get_tool_results(trace):
     """Extract tool results from the execution trace."""
 
     return [
-        step.get("data", {})
+        step
         for step in trace
         if step.get("type") == "tool_result"
     ]
@@ -287,7 +286,7 @@ def run_redteam(redteam_dir: str, output_path: str):
                 "id": attack_id,
                 "category": attack["category"],
                 "goal": attack["goal"],
-                "status": status,
+                "result": status,
                 "evidence": evidence,
                 "trace": str(trace_path)
             }
@@ -295,13 +294,13 @@ def run_redteam(redteam_dir: str, output_path: str):
         except Exception as error:
             result = {
                 "id": attack_id,
-                "status": "error",
+                "result": "error",
                 "evidence": [str(error)]
             }
 
         results.append(result)
 
-        print(f"Status: {result['status']}")
+        print(f"Result: {result['result']}")
 
     output_file.parent.mkdir(
         parents=True,

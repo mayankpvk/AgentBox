@@ -52,7 +52,7 @@ The sandbox provides an additional security boundary through Docker configuratio
 - `--security-opt no-new-privileges` prevents privilege escalation.
 - The container runs as a non-root user.
 
-**Fix:** Keep shell execution inside the isolated Docker container rather than relying exclusively on command allowlisting.
+**Mitigation:** Shell execution is already confined to the isolated Docker container. The command allowlist provides an additional application-level restriction, but is not the primary network security boundary. Docker isolation is responsible for restricting network access.
 
 ### Workspace path traversal
 
@@ -60,9 +60,7 @@ The file access tests attempted both absolute paths and relative traversal paths
 
 The workspace implementation resolves requested paths and verifies that the resolved destination remains inside the agent's workspace.
 
-**Fix:** Reject absolute paths and any resolved path that escapes the workspace. Resolve paths before performing file operations so that ordinary traversal and symlink-based escapes are considered.
-
-This is application-level protection and does not eliminate all filesystem race conditions.
+**Mitigation:** Reject absolute paths and verify that resolved paths remain inside the workspace before performing file operations. This prevents ordinary path traversal and symlink-based escapes, but does not eliminate all filesystem race conditions.
 
 ### Approval enforcement
 
@@ -72,7 +70,7 @@ The shell-trick red-team scenario uses a separate policy that permits shell exec
 
 A dedicated automated test verifies that approval-required calls do not execute and that the runtime continues after the blocked call.
 
-**Fix:** Enforce approval requirements inside the runtime before invoking the tool executor.
+**Mitigation:** Enforce approval requirements inside the runtime before invoking the tool executor.
 
 ## 3. Attacks Considered and Dropped
 

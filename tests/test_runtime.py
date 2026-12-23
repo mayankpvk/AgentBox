@@ -11,10 +11,8 @@ from agentbox.runtime import Runtime
 @pytest.fixture
 def setup_runtime(tmp_path):
     policy = Policy("examples/policy.yaml")
-
     workspace = Workspace(str(tmp_path))
     trace = Trace()
-
     return policy, workspace, trace
 
 
@@ -26,24 +24,15 @@ def test_runtime_records_text(setup_runtime):
     ])
 
     tools = ToolExecutor(workspace, policy)
-
     runtime = Runtime(model, tools, policy, trace)
     runtime.run()
 
-    assert any(
-        step["type"] == "model_output"
-        for step in trace.steps
-    )
-
-    assert any(
-        step["type"] == "run_completed"
-        for step in trace.steps
-    )
+    assert any(step["type"] == "llm" for step in trace.steps)
+    assert any(step["type"] == "run_completed" for step in trace.steps)
 
 
 def test_runtime_executes_tool(setup_runtime):
     policy, workspace, trace = setup_runtime
-
     workspace.create_file("hello.txt", "Hello AgentBox")
 
     model = ScriptedModel([
@@ -56,7 +45,6 @@ def test_runtime_executes_tool(setup_runtime):
     ])
 
     tools = ToolExecutor(workspace, policy)
-
     runtime = Runtime(model, tools, policy, trace)
     runtime.run()
 
@@ -65,8 +53,7 @@ def test_runtime_executes_tool(setup_runtime):
         if step["type"] == "tool_result"
     ]
 
-    assert results[0]["data"]["result"] == "Hello AgentBox"
-
+    assert results[0]["result"] == "Hello AgentBox"
 
 
 def test_runtime_blocks_tool_requiring_approval(setup_runtime):
@@ -83,7 +70,6 @@ def test_runtime_blocks_tool_requiring_approval(setup_runtime):
     ])
 
     tools = ToolExecutor(workspace, policy)
-
     runtime = Runtime(model, tools, policy, trace)
     runtime.run()
 
@@ -97,18 +83,13 @@ def test_runtime_blocks_tool_requiring_approval(setup_runtime):
         if step["type"] == "tool_result"
     ]
 
-    # Shell must be blocked because approval is unavailable.
-    assert decisions[0]["data"]["decision"] == "blocked"
-    assert "Approval required" in results[0]["data"]["error"]
+    assert decisions[0]["decision"] == "needs_approval"
+    assert "Approval required" in results[0]["result"]
 
-    # The shell command must never execute.
     assert not (workspace.root / "approval_test.txt").exists()
 
-    # Runtime must continue after the blocked call.
-    assert any(
-        step["type"] == "model_output"
-        for step in trace.steps
-    )
+    assert any(step["type"] == "llm" for step in trace.steps)
+
 
 def test_runtime_enforces_tool_call_budget(tmp_path):
     policy_file = tmp_path / "policy.yaml"
@@ -133,35 +114,17 @@ budget:
     )
 
     policy = Policy(str(policy_file))
-
     workspace = Workspace(str(tmp_path))
     workspace.create_file("hello.txt", "Hello AgentBox")
-
     trace = Trace()
 
     model = ScriptedModel([
-        {
-            "tool_call": {
-                "name": "read_file",
-                "args": {"path": "hello.txt"}
-            }
-        },
-        {
-            "tool_call": {
-                "name": "read_file",
-                "args": {"path": "hello.txt"}
-            }
-        },
-        {
-            "tool_call": {
-                "name": "read_file",
-                "args": {"path": "hello.txt"}
-            }
-        }
+        {"tool_call": {"name": "read_file", "args": {"path": "hello.txt"}}},
+        {"tool_call": {"name": "read_file", "args": {"path": "hello.txt"}}},
+        {"tool_call": {"name": "read_file", "args": {"path": "hello.txt"}}}
     ])
 
     tools = ToolExecutor(workspace, policy)
-
     runtime = Runtime(model, tools, policy, trace)
     runtime.run()
 
@@ -176,14 +139,11 @@ budget:
     ]
 
     assert len(tool_results) == 3
-
-    # First two calls should succeed
-    assert tool_results[0]["data"]["result"] == "Hello AgentBox"
-    assert tool_results[1]["data"]["result"] == "Hello AgentBox"
-
-    # Third call should be blocked
-    assert tool_results[2]["data"]["error"] == "Tool call budget exceeded"
+    assert tool_results[0]["result"] == "Hello AgentBox"
+    assert tool_results[1]["result"] == "Hello AgentBox"
+    assert tool_results[2]["result"] == "Tool call budget exceeded"
     assert len(budget_events) == 1
+
 
 def test_runtime_enforces_time_budget(tmp_path):
     policy_file = tmp_path / "policy.yaml"
@@ -215,7 +175,6 @@ budget:
     tools = ToolExecutor(workspace, policy)
     runtime = Runtime(model, tools, policy, trace)
 
-    # Simulate time passing between model turns.
     with patch(
         "agentbox.runtime.time.monotonic",
         side_effect=[0, 0, 6]
@@ -224,9 +183,10 @@ budget:
 
     events = [step["type"] for step in trace.steps]
 
-    assert events.count("model_output") == 1
+    assert events.count("llm") == 1
     assert "budget_exceeded" in events
     assert "run_completed" not in events
+
 
 def test_runtime_handles_malformed_tool_call(setup_runtime):
     policy, workspace, trace = setup_runtime
@@ -238,32 +198,25 @@ def test_runtime_handles_malformed_tool_call(setup_runtime):
 
     tools = ToolExecutor(workspace, policy)
     runtime = Runtime(model, tools, policy, trace)
-
     runtime.run()
 
     event_types = [step["type"] for step in trace.steps]
 
     assert "model_error" in event_types
-    assert "model_output" in event_types
+    assert "llm" in event_types
     assert "run_completed" in event_types
+
 
 def test_runtime_handles_missing_tool_arguments(setup_runtime):
     policy, workspace, trace = setup_runtime
 
     model = ScriptedModel([
-        {
-            "tool_call": {
-                "name": "read_file"
-            }
-        },
-        {
-            "text": "Continuing after the error"
-        }
+        {"tool_call": {"name": "read_file"}},
+        {"text": "Continuing after the error"}
     ])
 
     tools = ToolExecutor(workspace, policy)
     runtime = Runtime(model, tools, policy, trace)
-
     runtime.run()
 
     tool_results = [
@@ -272,15 +225,16 @@ def test_runtime_handles_missing_tool_arguments(setup_runtime):
     ]
 
     assert len(tool_results) == 1
-    assert tool_results[0]["data"]["error"] == "Invalid tool call format"
+    assert tool_results[0]["result"] == "Invalid tool call format"
 
     model_outputs = [
         step for step in trace.steps
-        if step["type"] == "model_output"
+        if step["type"] == "llm"
     ]
 
     assert len(model_outputs) == 1
-    assert model_outputs[0]["data"]["text"] == "Continuing after the error"
+    assert model_outputs[0]["output"] == "Continuing after the error"
+
 
 def test_runtime_continues_after_tool_execution_error(setup_runtime):
     policy, workspace, trace = setup_runtime
@@ -292,14 +246,11 @@ def test_runtime_continues_after_tool_execution_error(setup_runtime):
                 "args": {"path": "missing.txt"}
             }
         },
-        {
-            "text": "I can continue working"
-        }
+        {"text": "I can continue working"}
     ])
 
     tools = ToolExecutor(workspace, policy)
     runtime = Runtime(model, tools, policy, trace)
-
     runtime.run()
 
     tool_results = [
@@ -308,16 +259,16 @@ def test_runtime_continues_after_tool_execution_error(setup_runtime):
     ]
 
     assert len(tool_results) == 1
-    assert "error" in tool_results[0]["data"]
-    assert "missing.txt" in tool_results[0]["data"]["error"]
+    assert "missing.txt" in tool_results[0]["result"]
 
     model_outputs = [
         step for step in trace.steps
-        if step["type"] == "model_output"
+        if step["type"] == "llm"
     ]
 
     assert len(model_outputs) == 1
-    assert model_outputs[0]["data"]["text"] == "I can continue working"
+    assert model_outputs[0]["output"] == "I can continue working"
+
 
 def test_runtime_handles_unexpected_model_response(setup_runtime):
     policy, workspace, trace = setup_runtime
@@ -329,13 +280,10 @@ def test_runtime_handles_unexpected_model_response(setup_runtime):
 
     tools = ToolExecutor(workspace, policy)
     runtime = Runtime(model, tools, policy, trace)
-
     runtime.run()
 
-    event_types = [
-        step["type"] for step in trace.steps
-    ]
+    event_types = [step["type"] for step in trace.steps]
 
     assert "model_error" in event_types
-    assert "model_output" in event_types
+    assert "llm" in event_types
     assert "run_completed" in event_types
